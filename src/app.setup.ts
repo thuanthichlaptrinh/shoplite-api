@@ -1,5 +1,6 @@
 import { VersioningType, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 import type { Env } from './shared/config/env.js';
 import { REQUEST_ID_HEADER, requestIdMiddleware } from './shared/http/request-id.middleware.js';
 
@@ -9,6 +10,7 @@ export function setupApp(app: INestApplication): void {
 
   // Here rather than in a module, so it also runs before the body parser rejects broken JSON.
   app.use(requestIdMiddleware);
+  app.use(cookieParser());
   app.enableCors({
     origin: config.get('CORS_ORIGINS', { infer: true }),
     credentials: true,

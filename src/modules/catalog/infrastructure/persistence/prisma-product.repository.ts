@@ -72,7 +72,8 @@ export class PrismaProductRepository extends ProductRepository {
     return row !== null;
   }
 
-  async create(data: CreateProductInput): Promise<Product> {
+  async create({ actorId, ...input }: CreateProductInput): Promise<Product> {
+    const data = { ...input, createdBy: actorId, updatedBy: actorId };
     try {
       return toProduct(await this.table.create({ data, include: WITH_CATEGORY }));
     } catch (error) {
@@ -80,9 +81,9 @@ export class PrismaProductRepository extends ProductRepository {
     }
   }
 
-  async update({ id, lockVersion, ...data }: UpdateProductInput): Promise<Product> {
+  async update({ id, lockVersion, actorId, ...data }: UpdateProductInput): Promise<Product> {
     try {
-      await this.writeVersion(id, lockVersion, data);
+      await this.writeVersion(id, lockVersion, { ...data, updatedBy: actorId });
     } catch (error) {
       throw translate(error);
     }
@@ -90,8 +91,8 @@ export class PrismaProductRepository extends ProductRepository {
   }
 
   /** Soft delete. */
-  async delete({ id, lockVersion }: DeleteProductInput): Promise<void> {
-    await this.writeVersion(id, lockVersion, { deletedAt: new Date() });
+  async delete({ id, lockVersion, actorId }: DeleteProductInput): Promise<void> {
+    await this.writeVersion(id, lockVersion, { deletedAt: new Date(), updatedBy: actorId });
   }
 
   private get table() {

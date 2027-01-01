@@ -9,6 +9,8 @@ export interface ListCategoriesInput extends PageRequest {
 }
 
 export interface CreateCategoryInput {
+  /** The user who does it. */
+  actorId: number;
   parentId: number | null;
   name: string;
   slug: string;
@@ -20,6 +22,7 @@ export interface UpdateCategoryInput extends CreateCategoryInput {
 }
 
 export interface DeleteCategoryInput {
+  actorId: number;
   id: number;
   lockVersion: number;
 }

@@ -9,7 +9,12 @@ import type { Env } from './shared/config/env.js';
 const app = await NestFactory.create(AppModule);
 setupApp(app);
 
-const openApi = new DocumentBuilder().setTitle('ShopLite API').setVersion('1').build();
+const openApi = new DocumentBuilder()
+  .setTitle('ShopLite API')
+  .setVersion('1')
+  .addBearerAuth()
+  .addSecurityRequirements('bearer')
+  .build();
 SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, openApi));
 
 const config = app.get<ConfigService<Env, true>>(ConfigService);

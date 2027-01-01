@@ -5,12 +5,14 @@ import {
   ApiPaginatedResponse,
 } from '../../../shared/http/api-response.decorator.js';
 import { PaginatedResult } from '../../../shared/http/envelope.interceptor.js';
+import { Public } from '../../identity/public-api/index.js';
 import { GetCategoryTreeQuery } from '../application/queries/get-category-tree.query.js';
 import { ListProductsQuery } from '../application/queries/list-products.query.js';
 import { ListBuyerProductsRequest } from './requests/product.request.js';
 import { BuyerCategoryResource, BuyerProductResource } from './resources/buyer-catalog.resource.js';
 
 /** Open to everyone, signed in or not. */
+@Public()
 @ApiTags('buyer/catalog')
 @Controller('buyer')
 export class BuyerCatalogController {

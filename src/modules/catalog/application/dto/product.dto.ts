@@ -21,6 +21,8 @@ export interface ListProductsInput extends PageRequest {
 }
 
 export interface CreateProductInput {
+  /** The user who does it. */
+  actorId: number;
   categoryId: number;
   name: string;
   slug: string;
@@ -35,6 +37,7 @@ export interface UpdateProductInput extends CreateProductInput {
 }
 
 export interface DeleteProductInput {
+  actorId: number;
   id: number;
   lockVersion: number;
 }

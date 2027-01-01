@@ -23,7 +23,14 @@ describe('UpdateCategoryAction', () => {
     } as Partial<CategoryRepository> as CategoryRepository;
     const action = new UpdateCategoryAction(new ImmediateTransaction(), categories);
 
-    const result = action.execute({ id: 1, parentId: 2, name: 'a', slug: 'a', lockVersion: 0 });
+    const result = action.execute({
+      id: 1,
+      parentId: 2,
+      name: 'a',
+      slug: 'a',
+      lockVersion: 0,
+      actorId: 1,
+    });
 
     await expect(result).rejects.toMatchObject({ code: 'BUSINESS_RULE_CONFLICT' });
     expect(update).not.toHaveBeenCalled();

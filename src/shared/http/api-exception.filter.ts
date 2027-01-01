@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import {
+  AccessDeniedException,
+  AuthenticationException,
   DomainException,
   OptimisticLockException,
   ResourceNotFoundException,
@@ -17,16 +19,22 @@ import { ValidationFailedException } from './validation.js';
 
 const HTTP_CODES: Record<number, string> = {
   400: 'BAD_REQUEST',
-  401: 'AUTHENTICATION_FAILED',
+  401: 'UNAUTHENTICATED',
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   413: 'PAYLOAD_TOO_LARGE',
-  429: 'RATE_LIMITED',
+  429: 'TOO_MANY_REQUESTS',
 };
 
 function statusOf(exception: DomainException): number {
   if (exception instanceof ResourceNotFoundException) {
     return 404;
+  }
+  if (exception instanceof AuthenticationException) {
+    return 401;
+  }
+  if (exception instanceof AccessDeniedException) {
+    return 403;
   }
   return exception instanceof OptimisticLockException ? 409 : 422;
 }

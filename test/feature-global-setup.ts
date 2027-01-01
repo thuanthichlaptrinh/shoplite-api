@@ -10,5 +10,6 @@ export default function setup(): void {
   }
 
   process.env.DATABASE_URL = url;
+  process.env.JWT_SECRET ??= 'only-for-tests-only-for-tests-only';
   execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { stdio: 'pipe' });
 }

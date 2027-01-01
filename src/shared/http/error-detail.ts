@@ -8,11 +8,11 @@ export interface ErrorDetail {
   params: Record<string, unknown>;
 }
 
-export function toErrorDetail({ field, rule, messageKey }: Violation): ErrorDetail {
+export function toErrorDetail({ field, rule, messageKey, params }: Violation): ErrorDetail {
   return {
     field: field.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`),
     rule,
     message_key: messageKey,
-    params: {},
+    params: params ?? {},
   };
 }

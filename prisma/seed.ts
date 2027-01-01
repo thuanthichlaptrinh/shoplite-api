@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { hash } from 'argon2';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import type { Permission } from '../src/modules/identity/domain/permission.js';
 
 const TREE = [
   {
@@ -58,7 +60,64 @@ async function ensureProduct([categorySlug, name, slug, price, stock]: (typeof P
   }
 }
 
+/** What staff can do out of the box. Like any other role it can be changed or deleted. */
+const ADMIN_PERMISSIONS: Permission[] = [
+  'dashboard.view',
+  'category.view',
+  'category.manage',
+  'product.view',
+  'product.manage',
+  'product.moderate',
+  'shop.view',
+  'shop.moderate',
+  'user.view',
+  'order.view',
+  'flash_sale.manage',
+];
+
+async function ensureAdminRole() {
+  if (!(await prisma.role.findFirst({ where: { code: 'ADMIN', deletedAt: null } }))) {
+    await prisma.role.create({
+      data: {
+        code: 'ADMIN',
+        name: 'Quản trị viên',
+        description: 'Vận hành hằng ngày',
+        permissions: { create: ADMIN_PERMISSIONS.map((permission) => ({ permission })) },
+      },
+    });
+  }
+}
+
+/** AUTH-11: only when nobody is one yet, so running it again never brings an old account back. */
+async function ensureSuperAdmin() {
+  const held = await prisma.userRole.count({
+    where: { role: { code: 'SUPER_ADMIN' }, user: { deletedAt: null } },
+  });
+  const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env;
+  if (held > 0) {
+    return;
+  }
+  if (!email || !password) {
+    console.warn('No super admin created: set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD.');
+    return;
+  }
+  const roles = await prisma.role.findMany({
+    where: { code: { in: ['SUPER_ADMIN', 'BUYER'] }, deletedAt: null },
+  });
+  await prisma.user.create({
+    data: {
+      email: email.toLowerCase(),
+      fullName: 'Quản trị cấp cao',
+      passwordHash: await hash(password),
+      mustChangePassword: true,
+      roles: { create: roles.map((role) => ({ roleId: role.id })) },
+    },
+  });
+}
+
 try {
+  await ensureAdminRole();
+  await ensureSuperAdmin();
   for (const { children, ...root } of TREE) {
     const parent = await ensureCategory(root.name, root.slug, null);
     for (const child of children) {

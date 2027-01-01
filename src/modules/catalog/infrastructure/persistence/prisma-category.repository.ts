@@ -81,17 +81,28 @@ export class PrismaCategoryRepository extends CategoryRepository {
       SELECT id FROM mst_category WHERE id = ${id} FOR UPDATE`;
   }
 
-  async create({ parentId, name, slug }: CreateCategoryInput): Promise<Category> {
+  async create({ actorId, parentId, name, slug }: CreateCategoryInput): Promise<Category> {
     try {
-      return toCategory(await this.table.create({ data: { parentId, name, slug } }));
+      return toCategory(
+        await this.table.create({
+          data: { parentId, name, slug, createdBy: actorId, updatedBy: actorId },
+        }),
+      );
     } catch (error) {
       throw translate(error);
     }
   }
 
-  async update({ id, lockVersion, parentId, name, slug }: UpdateCategoryInput): Promise<Category> {
+  async update({
+    id,
+    lockVersion,
+    actorId,
+    parentId,
+    name,
+    slug,
+  }: UpdateCategoryInput): Promise<Category> {
     try {
-      await this.writeVersion(id, lockVersion, { parentId, name, slug });
+      await this.writeVersion(id, lockVersion, { parentId, name, slug, updatedBy: actorId });
     } catch (error) {
       throw translate(error);
     }
@@ -99,8 +110,8 @@ export class PrismaCategoryRepository extends CategoryRepository {
   }
 
   /** Soft delete. */
-  async delete({ id, lockVersion }: DeleteCategoryInput): Promise<void> {
-    await this.writeVersion(id, lockVersion, { deletedAt: new Date() });
+  async delete({ id, lockVersion, actorId }: DeleteCategoryInput): Promise<void> {
+    await this.writeVersion(id, lockVersion, { deletedAt: new Date(), updatedBy: actorId });
   }
 
   private get table() {
@@ -111,7 +122,7 @@ export class PrismaCategoryRepository extends CategoryRepository {
   private async writeVersion(
     id: number,
     lockVersion: number,
-    data: Partial<Pick<CategoryRow, 'parentId' | 'name' | 'slug' | 'deletedAt'>>,
+    data: Partial<Pick<CategoryRow, 'parentId' | 'name' | 'slug' | 'deletedAt' | 'updatedBy'>>,
   ): Promise<void> {
     const { count } = await this.table.updateMany({
       where: { id, lockVersion, deletedAt: null },

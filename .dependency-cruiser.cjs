@@ -29,7 +29,7 @@ module.exports = {
       name: 'application-depends-inward',
       comment:
         'application/ may use domain/, shared/kernel and another public-api/. Anything else goes ' +
-        'through a port. @nestjs/common is allowed for @Injectable() only.',
+        'through a port. @nestjs/common is allowed for @Injectable() and Logger only.',
       severity: 'error',
       from: { path: '^src/modules/[^/]+/application/' },
       to: {

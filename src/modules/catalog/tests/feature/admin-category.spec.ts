@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import request from 'supertest';
+import type request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { createTestApp } from '../../../../../test/create-test-app.js';
+import { clearUsers, clientFor, createUser } from '../../../../../test/users.js';
 import { PrismaService } from '../../../../shared/database/prisma.service.js';
 
 const URL = '/api/v1/admin/categories';
@@ -9,10 +10,19 @@ const URL = '/api/v1/admin/categories';
 describe('admin categories API', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let api: () => ReturnType<typeof request.agent>;
 
   beforeAll(async () => {
     app = await createTestApp();
     prisma = app.get(PrismaService, { strict: false });
+    await clearUsers(app);
+    const staff = await createUser(app, [
+      'category.manage',
+      'category.view',
+      'product.manage',
+      'product.view',
+    ]);
+    api = await clientFor(app, staff.email);
   });
 
   beforeEach(async () => {
@@ -22,8 +32,6 @@ describe('admin categories API', () => {
   afterAll(async () => {
     await app?.close();
   });
-
-  const api = () => request(app.getHttpServer());
 
   async function create(slug: string, parentId: number | null = null) {
     const response = await api().post(URL).send({ name: slug, slug, parent_id: parentId });

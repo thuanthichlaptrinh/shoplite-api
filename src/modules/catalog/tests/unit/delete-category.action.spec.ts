@@ -23,7 +23,7 @@ describe('DeleteCategoryAction', () => {
     } as Partial<ProductRepository> as ProductRepository;
     const action = new DeleteCategoryAction(new ImmediateTransaction(), categories, products);
 
-    await expect(action.execute({ id: 1, lockVersion: 0 })).rejects.toMatchObject({
+    await expect(action.execute({ id: 1, lockVersion: 0, actorId: 1 })).rejects.toMatchObject({
       violations: [{ rule: 'category_has_products' }],
     });
     expect(calls).toEqual(['lock', 'look']);

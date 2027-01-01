@@ -1,7 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
-import request from 'supertest';
+import type request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { createTestApp } from '../../../../../test/create-test-app.js';
+import { clearUsers, clientFor, createUser } from '../../../../../test/users.js';
 import { PrismaService } from '../../../../shared/database/prisma.service.js';
 
 const ADMIN = '/api/v1/admin/products';
@@ -11,14 +12,23 @@ const BUYER = '/api/v1/buyer';
 describe('products API', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let api: () => ReturnType<typeof request.agent>;
+  let staffId: number;
   let root: number;
   let child: number;
-
-  const api = () => request(app.getHttpServer());
 
   beforeAll(async () => {
     app = await createTestApp();
     prisma = app.get(PrismaService, { strict: false });
+    await clearUsers(app);
+    const staff = await createUser(app, [
+      'category.manage',
+      'category.view',
+      'product.manage',
+      'product.view',
+    ]);
+    staffId = staff.id;
+    api = await clientFor(app, staff.email);
   });
 
   beforeEach(async () => {
@@ -60,6 +70,11 @@ describe('products API', () => {
       description: 'Mô tả',
       price: 1000,
       lock_version: 0,
+    });
+
+    expect(await prisma.product.findUnique({ where: { id } })).toMatchObject({
+      createdBy: staffId,
+      updatedBy: staffId,
     });
 
     const updated = await api()

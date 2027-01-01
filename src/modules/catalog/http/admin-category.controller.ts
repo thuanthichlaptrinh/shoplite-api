@@ -18,6 +18,11 @@ import {
 import { PaginatedResult } from '../../../shared/http/envelope.interceptor.js';
 import { LockVersionRequest } from '../../../shared/http/lock-version.request.js';
 import { ParseIdPipe } from '../../../shared/http/parse-id.pipe.js';
+import {
+  CurrentUser,
+  RequirePermission,
+  type AuthenticatedUser,
+} from '../../identity/public-api/index.js';
 import { CreateCategoryAction } from '../application/actions/create-category.action.js';
 import { DeleteCategoryAction } from '../application/actions/delete-category.action.js';
 import { UpdateCategoryAction } from '../application/actions/update-category.action.js';
@@ -30,7 +35,6 @@ import {
 } from './requests/category.request.js';
 import { CategoryResource } from './resources/category.resource.js';
 
-// TODO(phase 2): require the ADMIN role.
 @ApiTags('admin/categories')
 @Controller('admin/categories')
 export class AdminCategoryController {
@@ -43,6 +47,7 @@ export class AdminCategoryController {
   ) {}
 
   @Get()
+  @RequirePermission('category.view')
   @ApiPaginatedResponse(CategoryResource)
   async list(@Query() request: ListCategoriesRequest) {
     const page = await this.listCategories.execute({
@@ -55,15 +60,18 @@ export class AdminCategoryController {
   }
 
   @Get(':id')
+  @RequirePermission('category.view')
   @ApiDataResponse(CategoryResource)
   async show(@Param('id', ParseIdPipe) id: number) {
     return CategoryResource.from(await this.getCategory.execute(id));
   }
 
   @Post()
+  @RequirePermission('category.manage')
   @ApiDataResponse(CategoryResource, HttpStatus.CREATED)
-  async create(@Body() request: CreateCategoryRequest) {
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() request: CreateCategoryRequest) {
     const category = await this.createCategory.execute({
+      actorId: user.id,
       parentId: request.parent_id,
       name: request.name,
       slug: request.slug,
@@ -72,9 +80,15 @@ export class AdminCategoryController {
   }
 
   @Put(':id')
+  @RequirePermission('category.manage')
   @ApiDataResponse(CategoryResource)
-  async update(@Param('id', ParseIdPipe) id: number, @Body() request: UpdateCategoryRequest) {
+  async update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIdPipe) id: number,
+    @Body() request: UpdateCategoryRequest,
+  ) {
     const category = await this.updateCategory.execute({
+      actorId: user.id,
       id,
       parentId: request.parent_id,
       name: request.name,
@@ -85,8 +99,13 @@ export class AdminCategoryController {
   }
 
   @Delete(':id')
+  @RequirePermission('category.manage')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIdPipe) id: number, @Query() request: LockVersionRequest) {
-    await this.deleteCategory.execute({ id, lockVersion: request.lock_version });
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIdPipe) id: number,
+    @Query() request: LockVersionRequest,
+  ) {
+    await this.deleteCategory.execute({ id, lockVersion: request.lock_version, actorId: user.id });
   }
 }

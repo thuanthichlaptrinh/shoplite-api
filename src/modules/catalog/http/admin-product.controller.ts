@@ -18,6 +18,11 @@ import {
 import { PaginatedResult } from '../../../shared/http/envelope.interceptor.js';
 import { LockVersionRequest } from '../../../shared/http/lock-version.request.js';
 import { ParseIdPipe } from '../../../shared/http/parse-id.pipe.js';
+import {
+  CurrentUser,
+  RequirePermission,
+  type AuthenticatedUser,
+} from '../../identity/public-api/index.js';
 import { CreateProductAction } from '../application/actions/create-product.action.js';
 import { DeleteProductAction } from '../application/actions/delete-product.action.js';
 import { UpdateProductAction } from '../application/actions/update-product.action.js';
@@ -31,7 +36,6 @@ import {
 } from './requests/product.request.js';
 import { ProductDetailResource, ProductResource } from './resources/product.resource.js';
 
-// TODO(phase 2): require the product.* permissions.
 // TODO(phase 3): the seller manages products, so the writes here go away.
 @ApiTags('admin/products')
 @Controller('admin/products')
@@ -45,6 +49,7 @@ export class AdminProductController {
   ) {}
 
   @Get()
+  @RequirePermission('product.view')
   @ApiPaginatedResponse(ProductResource)
   async list(@Query() request: ListAdminProductsRequest) {
     const page = await this.listProducts.execute({
@@ -58,22 +63,29 @@ export class AdminProductController {
   }
 
   @Get(':id')
+  @RequirePermission('product.view')
   @ApiDataResponse(ProductDetailResource)
   async show(@Param('id', ParseIdPipe) id: number) {
     return ProductDetailResource.from(await this.getProduct.execute(id));
   }
 
   @Post()
+  @RequirePermission('product.manage')
   @ApiDataResponse(ProductDetailResource, HttpStatus.CREATED)
-  async create(@Body() request: CreateProductRequest) {
-    return ProductDetailResource.from(await this.createProduct.execute(toInput(request)));
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() request: CreateProductRequest) {
+    return ProductDetailResource.from(await this.createProduct.execute(toInput(request, user.id)));
   }
 
   @Put(':id')
+  @RequirePermission('product.manage')
   @ApiDataResponse(ProductDetailResource)
-  async update(@Param('id', ParseIdPipe) id: number, @Body() request: UpdateProductRequest) {
+  async update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIdPipe) id: number,
+    @Body() request: UpdateProductRequest,
+  ) {
     const product = await this.updateProduct.execute({
-      ...toInput(request),
+      ...toInput(request, user.id),
       id,
       lockVersion: request.lock_version,
     });
@@ -81,14 +93,20 @@ export class AdminProductController {
   }
 
   @Delete(':id')
+  @RequirePermission('product.manage')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIdPipe) id: number, @Query() request: LockVersionRequest) {
-    await this.deleteProduct.execute({ id, lockVersion: request.lock_version });
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseIdPipe) id: number,
+    @Query() request: LockVersionRequest,
+  ) {
+    await this.deleteProduct.execute({ id, lockVersion: request.lock_version, actorId: user.id });
   }
 }
 
-function toInput(request: CreateProductRequest): CreateProductInput {
+function toInput(request: CreateProductRequest, actorId: number): CreateProductInput {
   return {
+    actorId,
     categoryId: request.category_id,
     name: request.name,
     slug: request.slug,
