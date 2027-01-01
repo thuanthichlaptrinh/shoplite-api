@@ -6,7 +6,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   Post,
   Put,
   Query,
@@ -15,9 +14,10 @@ import { ApiTags } from '@nestjs/swagger';
 import {
   ApiDataResponse,
   ApiPaginatedResponse,
-  respondData,
-  respondPaginated,
-} from '../../../shared/http/api-response.js';
+} from '../../../shared/http/api-response.decorator.js';
+import { PaginatedResult } from '../../../shared/http/envelope.interceptor.js';
+import { LockVersionRequest } from '../../../shared/http/lock-version.request.js';
+import { ParseIdPipe } from '../../../shared/http/parse-id.pipe.js';
 import { CreateCategoryAction } from '../application/actions/create-category.action.js';
 import { DeleteCategoryAction } from '../application/actions/delete-category.action.js';
 import { UpdateCategoryAction } from '../application/actions/update-category.action.js';
@@ -25,7 +25,6 @@ import { GetCategoryQuery } from '../application/queries/get-category.query.js';
 import { ListCategoriesQuery } from '../application/queries/list-categories.query.js';
 import {
   CreateCategoryRequest,
-  DeleteCategoryRequest,
   ListCategoriesRequest,
   UpdateCategoryRequest,
 } from './requests/category.request.js';
@@ -52,13 +51,13 @@ export class AdminCategoryController {
       keyword: request.keyword,
       sort: request.sort,
     });
-    return respondPaginated(page, CategoryResource.from);
+    return PaginatedResult.of(page, CategoryResource.from);
   }
 
   @Get(':id')
   @ApiDataResponse(CategoryResource)
-  async show(@Param('id', ParseIntPipe) id: number) {
-    return respondData(CategoryResource.from(await this.getCategory.execute(id)));
+  async show(@Param('id', ParseIdPipe) id: number) {
+    return CategoryResource.from(await this.getCategory.execute(id));
   }
 
   @Post()
@@ -69,12 +68,12 @@ export class AdminCategoryController {
       name: request.name,
       slug: request.slug,
     });
-    return respondData(CategoryResource.from(category));
+    return CategoryResource.from(category);
   }
 
   @Put(':id')
   @ApiDataResponse(CategoryResource)
-  async update(@Param('id', ParseIntPipe) id: number, @Body() request: UpdateCategoryRequest) {
+  async update(@Param('id', ParseIdPipe) id: number, @Body() request: UpdateCategoryRequest) {
     const category = await this.updateCategory.execute({
       id,
       parentId: request.parent_id,
@@ -82,12 +81,12 @@ export class AdminCategoryController {
       slug: request.slug,
       lockVersion: request.lock_version,
     });
-    return respondData(CategoryResource.from(category));
+    return CategoryResource.from(category);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIntPipe) id: number, @Query() request: DeleteCategoryRequest) {
+  async remove(@Param('id', ParseIdPipe) id: number, @Query() request: LockVersionRequest) {
     await this.deleteCategory.execute({ id, lockVersion: request.lock_version });
   }
 }

@@ -15,7 +15,32 @@ model Category {
 
   parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict, map: "fk_mst_category_parent")
   children Category[] @relation("CategoryTree")
+  products Product[]
 
   @@index([parentId], map: "idx_mst_category_parent_id")
   @@map("mst_category")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  categoryId  Int       @map("category_id")
+  name        String    @db.VarChar(200)
+  // Unique among rows that are not deleted: partial index uq_mst_product_slug in the migration.
+  slug        String    @db.VarChar(220)
+  description String?   @db.VarChar(5000)
+  // In dong, without decimals. Price and stock move to the variants in phase 3.
+  price       Int
+  stock       Int
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdBy   Int?      @map("created_by")
+  updatedBy   Int?      @map("updated_by")
+  lockVersion Int       @default(0) @map("lock_version")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "fk_mst_product_category")
+
+  @@index([categoryId], map: "idx_mst_product_category_id")
+  @@index([createdAt, id], map: "idx_mst_product_created_at")
+  @@map("mst_product")
 }

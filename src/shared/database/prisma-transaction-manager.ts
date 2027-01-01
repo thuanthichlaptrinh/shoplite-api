@@ -17,8 +17,15 @@ export class PrismaTransactionManager extends TransactionManager {
     return this.current.getStore() ?? this.prisma;
   }
 
-  get isActive(): boolean {
+  private get isActive(): boolean {
     return this.current.getStore() !== undefined;
+  }
+
+  /** For repository methods that take a lock: outside a transaction it would be released at once. */
+  assertActive(): void {
+    if (!this.isActive) {
+      throw new Error('This must be called inside TransactionManager.run().');
+    }
   }
 
   /** A nested call joins the transaction that is already open. */

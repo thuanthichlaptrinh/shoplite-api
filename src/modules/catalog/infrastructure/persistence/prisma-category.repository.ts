@@ -50,18 +50,35 @@ export class PrismaCategoryRepository extends CategoryRepository {
     return row && toCategory(row);
   }
 
-  async loadTreeForUpdate(): Promise<CategoryTree> {
-    // Outside a transaction the lock would be released at once and protect nothing.
-    if (!this.transaction.isActive) {
-      throw new Error('loadTreeForUpdate() must be called inside TransactionManager.run().');
-    }
+  async findAll(): Promise<Category[]> {
+    const rows = await this.table.findMany({
+      where: { deletedAt: null },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map(toCategory);
+  }
 
+  async loadTreeForUpdate(): Promise<CategoryTree> {
+    this.transaction.assertActive();
     await this.transaction.client.$executeRaw`SELECT pg_advisory_xact_lock(${CATEGORY_TREE_LOCK})`;
     const nodes = await this.table.findMany({
       where: { deletedAt: null },
       select: { id: true, parentId: true },
     });
     return new CategoryTree(nodes);
+  }
+
+  async lockForNewProduct(id: number): Promise<boolean> {
+    this.transaction.assertActive();
+    const rows = await this.transaction.client.$queryRaw<unknown[]>`
+      SELECT id FROM mst_category WHERE id = ${id} AND deleted_at IS NULL FOR SHARE`;
+    return rows.length > 0;
+  }
+
+  async lockForDelete(id: number): Promise<void> {
+    this.transaction.assertActive();
+    await this.transaction.client.$executeRaw`
+      SELECT id FROM mst_category WHERE id = ${id} FOR UPDATE`;
   }
 
   async create({ parentId, name, slug }: CreateCategoryInput): Promise<Category> {

@@ -1,26 +1,14 @@
-import { ApiProperty } from '@nestjs/swagger';
 import type { Category } from '../../domain/category.js';
 
 export class CategoryResource {
-  @ApiProperty({ type: Number })
   id: number;
-
-  @ApiProperty({ type: Number, nullable: true })
   parent_id: number | null;
-
-  @ApiProperty({ type: String })
   name: string;
-
-  @ApiProperty({ type: String })
   slug: string;
-
-  @ApiProperty({ type: Number })
   lock_version: number;
-
-  @ApiProperty({ type: String, format: 'date-time' })
+  /** ISO 8601, UTC. */
   created_at: string;
-
-  @ApiProperty({ type: String, format: 'date-time' })
+  /** ISO 8601, UTC. */
   updated_at: string;
 
   /** Lists every public field by hand, so a new column never leaks into the API. */

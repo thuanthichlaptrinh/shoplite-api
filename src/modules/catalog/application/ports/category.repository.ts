@@ -14,12 +14,25 @@ export abstract class CategoryRepository {
 
   abstract findById(id: number): Promise<Category | null>;
 
+  /** Every live category, by name. */
+  abstract findAll(): Promise<Category[]>;
+
   /**
    * Loads the tree and keeps every other writer waiting until the transaction ends. Without it,
    * "move A under B" and "move B under A" could both pass the cycle check.
    * Must be called inside TransactionManager.run().
    */
   abstract loadTreeForUpdate(): Promise<CategoryTree>;
+
+  /**
+   * Until the transaction ends nobody can delete the category, while others may still add products
+   * to it. A foreign key is not enough, because categories are only soft deleted.
+   * @returns false when there is no such category.
+   */
+  abstract lockForNewProduct(id: number): Promise<boolean>;
+
+  /** Waits for the products that are being added, and keeps new ones waiting. */
+  abstract lockForDelete(id: number): Promise<void>;
 
   /** @throws DuplicateException when the slug is taken. */
   abstract create(input: CreateCategoryInput): Promise<Category>;
