@@ -34,7 +34,7 @@ src/
 │   ├── kernel/              # exception nghiệp vụ, Page, port TransactionManager; không dùng framework
 │   ├── config/              # kiểm tra biến môi trường
 │   ├── database/            # PrismaService, PrismaTransactionManager
-│   └── http/                # validation, envelope, phân trang, filter lỗi
+│   └── http/                # pipe, interceptor, filter, request dùng chung
 └── modules/<tên>/
     ├── domain/
     ├── application/
@@ -65,14 +65,17 @@ Các module đã có khung thư mục, giữ bằng `.gitkeep`. Thêm file đầ
 
 Ví dụ `PUT /api/v1/admin/categories/2`:
 
-1. `UpdateCategoryRequest` kiểm tra định dạng.
+1. `ParseIdPipe` kiểm tra `id`, `ValidationPipe` kiểm tra body theo `UpdateCategoryRequest`.
 2. `AdminCategoryController` đổi `snake_case` thành input, gọi `UpdateCategoryAction`.
 3. Action mở transaction qua `TransactionManager`, lấy `CategoryTree` qua `CategoryRepository`.
 4. `CategoryTree` quyết định có được chuyển danh mục không.
 5. `PrismaCategoryRepository` ghi xuống PostgreSQL. Action không biết class này.
 6. `CategoryResource` chọn các trường được công khai.
+7. `EnvelopeInterceptor` bọc kết quả trong `{ data }`.
 
 Nếu sai luật, domain ném `DomainException`. Chỉ `ApiExceptionFilter` biết lỗi nào ứng với status nào.
+
+Pipe, interceptor, filter đều là của Nest và đăng ký một chỗ trong `AppModule`. Xem [Hướng dẫn dùng NestJS](nestjs-guide.md).
 
 ## Port và repository
 

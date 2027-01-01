@@ -17,14 +17,14 @@ ShopLite dùng để học NestJS. Cấu trúc mặc định của Nest (control
 
 ## Lược bỏ so với kiến trúc gốc
 
-| Lược bỏ                            | Lý do                                                                        |
-| ---------------------------------- | ---------------------------------------------------------------------------- |
-| Multi-tenant, mỗi khách một schema | ShopLite là một sàn, dữ liệu phân theo `shop_id`                             |
-| Permission key chi tiết            | Ba vai trò là đủ                                                             |
-| `Idempotency-Key` cho mọi `POST`   | Chỉ cần ở đặt hàng và thanh toán                                             |
-| Bảng audit log, outbox             | Xem lại ở GĐ 5                                                               |
-| `links` trong phân trang           | Frontend chỉ dùng `meta`                                                     |
-| Khóa chính `BIGINT`                | `BigInt` của JavaScript không đổi sang JSON được; `INTEGER` đủ cho dự án này |
+| Lược bỏ                            | Lý do                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| Multi-tenant, mỗi khách một schema | ShopLite là một sàn, dữ liệu phân theo `shop_id`                                            |
+| Permission key chi tiết            | Ban đầu cho rằng ba vai trò là đủ. **Đã thay bằng [ADR-0003](0003-role-and-permission.md)** |
+| `Idempotency-Key` cho mọi `POST`   | Chỉ cần ở đặt hàng và thanh toán                                                            |
+| Bảng audit log, outbox             | Xem lại ở GĐ 5                                                                              |
+| `links` trong phân trang           | Frontend chỉ dùng `meta`                                                                    |
+| Khóa chính `BIGINT`                | `BigInt` của JavaScript không đổi sang JSON được; `INTEGER` đủ cho dự án này                |
 
 ## Hệ quả
 

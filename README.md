@@ -4,7 +4,7 @@ Backend của ShopLite, một sàn thương mại điện tử thu gọn lấy c
 
 > xem sản phẩm → giỏ hàng → đặt hàng → thanh toán → người bán xử lý đơn
 
-**Trạng thái:** giai đoạn 1. Đã có khung và module `catalog` với CRUD danh mục.
+**Trạng thái:** giai đoạn 1. Đã có module `catalog`: danh mục, sản phẩm, và API xem hàng cho người mua.
 
 ## Chạy
 
@@ -31,11 +31,12 @@ pnpm dev            # http://127.0.0.1:3000/docs
 
 ## Các repo
 
-| Repo           | Vai trò                                |
-| -------------- | -------------------------------------- |
-| `shoplite-api` | Backend NestJS, nơi đặt tài liệu chung |
-| `shoplite-ui`  | Frontend React + Ant Design            |
-| `shoplite-rag` | Chưa chốt phạm vi                      |
+| Repo           | Vai trò                                                   |
+| -------------- | --------------------------------------------------------- |
+| `shoplite-api` | Backend NestJS, kèm quy ước kỹ thuật và thiết kế database |
+| `shoplite-ui`  | Frontend React + Ant Design                               |
+| `shoplite-doc` | Tài liệu chung: nghiệp vụ, milestone, task, test case     |
+| `shoplite-rag` | Chưa chốt phạm vi                                         |
 
 ## Tech stack
 
@@ -46,16 +47,13 @@ pnpm dev            # http://127.0.0.1:3000/docs
 | Môi trường local | Docker Compose                         | GĐ 1                   |
 | Xác thực         | JWT access token + refresh token       | GĐ 2                   |
 | Lưu ảnh          | Ổ đĩa local, sau đó kho tương thích S3 | GĐ 3                   |
-| Test             | Jest, Supertest                        | GĐ 1, trọng tâm ở GĐ 4 |
+| Test             | Vitest, Supertest                      | GĐ 1, trọng tâm ở GĐ 4 |
 | Cache, queue     | Redis, BullMQ                          | GĐ 5                   |
 
 Chưa dùng microservices, Kafka, Elasticsearch, GraphQL, Kubernetes. Ứng dụng là một khối duy nhất, chia module rõ ràng, bên trong mỗi module theo clean architecture. Tìm kiếm dùng full-text search của PostgreSQL.
 
 ## Tài liệu
 
-- [Lộ trình học](docs/roadmap.md): 7 giai đoạn, việc cần làm và tiêu chí hoàn thành
-- [Quy ước module](docs/module-conventions.md): clean architecture, cấu trúc thư mục, ranh giới
-- [Thiết kế database](docs/database.md): các bảng, quy tắc dữ liệu, trạng thái đơn hàng
-- [Quy ước API](docs/api-conventions.md): phân trang, lỗi, xác thực, những gì frontend cần khớp
-- [ADR-0001](docs/decisions/0001-modular-monolith.md): vì sao chọn kiến trúc này và đã lược bỏ gì
-- [ADR-0002](docs/decisions/0002-clean-architecture.md): vì sao dùng clean architecture
+- [AGENTS.md](AGENTS.md): điểm bắt đầu cho agent và người mới
+- [docs/](docs/README.md): quy ước, hướng dẫn dùng NestJS, cách thêm tính năng, lỗi hay gặp
+- Repo `shoplite-doc`: nghiệp vụ, spec từng API, quyền, milestone, task, test case
