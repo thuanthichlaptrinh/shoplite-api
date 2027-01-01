@@ -1,0 +1,29 @@
+﻿Bảng,Module,Loại,Dùng để,Khóa ngoại tới,Xóa mềm,Milestone,Trạng thái
+mst_category,catalog,Dữ liệu gốc,"Danh mục, dạng cây",mst_category,Có,M1,Đã có
+mst_product,catalog,Dữ liệu gốc,Sản phẩm,mst_category; mst_shop,Có,M1,Đã có
+mst_user,identity,Dữ liệu gốc,"Tài khoản: người mua, người bán, nhân viên",,Có,M2,Thiết kế
+mst_role,identity,Dữ liệu gốc,"Role. Có sẵn SUPER_ADMIN, BUYER, SELLER, còn lại do admin tạo",,Có,M2,Thiết kế
+mst_role_permission,identity,Dữ liệu gốc,Role nào có quyền nào,mst_role,Không,M2,Thiết kế
+mst_user_role,identity,Dữ liệu gốc,Người dùng giữ role nào,mst_user; mst_role,Không,M2,Thiết kế
+tmp_refresh_token,identity,"Tạm, có hạn",Phiên đăng nhập,mst_user,Không,M2,Thiết kế
+t_audit_log,identity,"Giao dịch, lịch sử","Nhật ký thao tác quản trị. Chỉ thêm, không sửa, không xóa",mst_user,Không,M2,Thiết kế
+mst_shop,shop,Dữ liệu gốc,Shop của người bán,mst_user,Có,M3,Thiết kế
+mst_product_variant,catalog,Dữ liệu gốc,Biến thể: nơi giữ giá và tồn kho,mst_product; mst_shop,Có,M3,Thiết kế
+mst_product_image,catalog,Dữ liệu gốc,Ảnh sản phẩm,mst_product,Không,M3,Thiết kế
+tmp_upload,catalog,"Tạm, có hạn",Ảnh đã tải lên. Chưa dùng sau 24 giờ thì bị dọn,mst_user; mst_shop,Không,M3,Thiết kế
+t_cart,ordering,"Giao dịch, lịch sử","Giỏ hàng, mỗi người một giỏ",mst_user,Không,M4,Thiết kế
+t_cart_item,ordering,"Giao dịch, lịch sử","Món trong giỏ. Không lưu giá. Xóa hẳn, không xóa mềm",t_cart; mst_product_variant,Không,M4,Thiết kế
+t_checkout,ordering,"Giao dịch, lịch sử","Một lần đặt hàng, gồm nhiều đơn",mst_user,Không,M4,Thiết kế
+t_order,ordering,"Giao dịch, lịch sử","Đơn hàng, mỗi shop một đơn",t_checkout; mst_user; mst_shop,Không,M4,Thiết kế
+t_order_item,ordering,"Giao dịch, lịch sử","Món trong đơn, chép lại thông tin lúc mua",t_order; mst_product; mst_product_variant,Không,M4,Thiết kế
+t_order_status_history,ordering,"Giao dịch, lịch sử","Lịch sử trạng thái đơn. Chỉ thêm, không sửa",t_order; mst_user,Không,M4,Thiết kế
+t_payment,payment,"Giao dịch, lịch sử",Một lần thanh toán. Một checkout có thể có nhiều lần,t_checkout,Không,M5,Thiết kế
+t_review,chưa chốt,"Giao dịch, lịch sử",Đánh giá từng món đã mua,t_order_item; mst_product; mst_user,Không,M6,Thiết kế
+mst_voucher,chưa chốt,Dữ liệu gốc,Voucher của shop,mst_shop,Có,M6,Thiết kế
+t_voucher_usage,chưa chốt,"Giao dịch, lịch sử",Lượt dùng voucher,mst_voucher; t_order; mst_user,Không,M6,Thiết kế
+t_notification,chưa chốt,"Giao dịch, lịch sử",Thông báo,mst_user; t_order,Không,M6,Thiết kế
+t_conversation,chat,"Giao dịch, lịch sử",Hội thoại giữa người mua và shop,mst_user; mst_shop,Không,"M6, đề xuất",Thiết kế
+t_message,chat,"Giao dịch, lịch sử",Tin nhắn,t_conversation,Không,"M6, đề xuất",Thiết kế
+t_flash_sale,chưa chốt,"Giao dịch, lịch sử",Đợt flash sale,,Có,M7,Thiết kế
+t_flash_sale_item,chưa chốt,"Giao dịch, lịch sử",Món trong đợt,t_flash_sale; mst_product_variant,Không,M7,Thiết kế
+t_flash_sale_purchase,chưa chốt,"Giao dịch, lịch sử",Ai đã mua món nào trong đợt,t_flash_sale_item; mst_user; t_order,Không,M7,Thiết kế

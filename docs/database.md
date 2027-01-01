@@ -1,12 +1,17 @@
 # Thiết kế database
 
-Đây là bản thiết kế ban đầu. Khi đã có `schema.prisma`, schema là nguồn đúng nhất về tên cột và kiểu dữ liệu.
+Quy tắc nghiệp vụ đứng sau các bảng nằm ở repo `shoplite-doc`, thư mục `document-hub/specifications`.
+
+Bảng nào đã có trong `prisma/schema/` thì schema là nguồn đúng nhất về tên cột và kiểu dữ liệu.
 
 ## Quan hệ
 
 ```mermaid
 erDiagram
     User ||--o{ RefreshToken : has
+    User ||--o{ UserRole : has
+    Role ||--o{ UserRole : "given to"
+    Role ||--o{ RolePermission : grants
     User ||--o| Shop : owns
     User ||--o| Cart : has
     User ||--o{ Checkout : places
@@ -21,6 +26,7 @@ erDiagram
     Checkout ||--o{ Payment : "paid by"
     Shop ||--o{ Order : receives
     Order ||--|{ OrderItem : contains
+    Order ||--|{ OrderStatusHistory : logs
     ProductVariant ||--o{ OrderItem : "sold as"
 ```
 
@@ -42,22 +48,12 @@ Cột chuẩn của bảng `mst_`: `created_at`, `updated_at`, `deleted_at`, `cr
 - Mỗi module có một file trong `prisma/schema/`, và chỉ module đó được ghi các bảng của nó.
 - Migration đã chạy thì không sửa, tạo file mới.
 
-## Các bảng chính
+## Các bảng
 
-| Model              | Bảng                    | Cột đáng chú ý                                                                                    | GĐ       |
-| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------- | -------- |
-| `Category`         | `mst_category`          | `name`, `slug`, `parent_id`                                                                       | 1, đã có |
-| `Product`          | `mst_product`           | `name`, `slug`, `description`, `category_id`, `shop_id` (từ GĐ 3)                                 | 1        |
-| `User`             | `mst_user`              | `email` (unique), `password_hash`, `roles`                                                        | 2        |
-| `RefreshToken`     | `tmp_refresh_token`     | `user_id`, `token_hash`, `expires_at`, `revoked_at`                                               | 2        |
-| `Shop`             | `mst_shop`              | `owner_id` (unique), `name`                                                                       | 3        |
-| `ProductVariant`   | `mst_product_variant`   | `product_id`, `sku`, `name`, `price`, `stock`                                                     | 3        |
-| `ProductImage`     | `mst_product_image`     | `product_id`, `url`, `position`                                                                   | 3        |
-| `Cart`, `CartItem` | `t_cart`, `t_cart_item` | `variant_id`, `quantity`; unique (`cart_id`, `variant_id`)                                        | 4        |
-| `Checkout`         | `t_checkout`            | `user_id`, `total`, địa chỉ nhận hàng                                                             | 4        |
-| `Order`            | `t_order`               | `checkout_id`, `shop_id`, `status`, `total`                                                       | 4        |
-| `OrderItem`        | `t_order_item`          | `variant_id`, `product_name_snapshot`, `variant_name_snapshot`, `unit_price_snapshot`, `quantity` | 4        |
-| `Payment`          | `t_payment`             | `checkout_id`, `provider`, `provider_txn_id`, `amount`, `status`                                  | 5        |
+| Tài liệu                                  | Có gì                                                                        |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| [table-list.csv](database/table-list.csv) | 28 bảng: module, dùng để làm gì, nối tới bảng nào, milestone, đã có hay chưa |
+| [Chi tiết từng bảng](database/tables.md)  | Từng cột, kiểu, mặc định, khóa, ràng buộc, index                             |
 
 ## Quy tắc dữ liệu
 
@@ -66,7 +62,7 @@ Cột chuẩn của bảng `mst_`: `created_at`, `updated_at`, `deleted_at`, `cr
 3. **`OrderItem` chép lại tên và giá lúc mua** vào các cột `_snapshot`. Người bán sửa sản phẩm không được làm thay đổi đơn cũ.
 4. **Tiền là số nguyên, đơn vị đồng.** Không dùng số thực.
 5. **Giá luôn do server tính.** Client chỉ gửi `variantId` và `quantity`.
-6. **Sản phẩm đã bán thì ẩn, không xóa**, để đơn cũ không mất tham chiếu.
+6. **Sản phẩm, biến thể chỉ xóa mềm**, để đơn cũ không mất tham chiếu.
 7. **Không lưu token hay mật khẩu dạng gốc**, chỉ lưu bản băm.
 
 ## Trừ tồn kho
@@ -106,5 +102,5 @@ stateDiagram-v2
 ## Webhook thanh toán
 
 - Xác minh chữ ký và số tiền trước khi cập nhật.
-- Đặt unique (`provider`, `providerTxnId`) để webhook gửi lại không tạo bản ghi trùng.
+- Đặt unique (`provider`, `provider_txn_id`) để webhook gửi lại không tạo bản ghi trùng.
 - Tiền có thể về sau khi đơn đã tự hủy. Không tự mở lại đơn; đánh dấu khoản đó cần hoàn tiền.
