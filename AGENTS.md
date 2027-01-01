@@ -39,6 +39,7 @@ Backend NestJS của ShopLite, dự án để **học NestJS**. File này chỉ 
 | Việc              | Lệnh                                                   |
 | ----------------- | ------------------------------------------------------ |
 | Chạy              | `pnpm dev`, Swagger ở `/docs`                          |
+| Gọi thử API       | Bruno, xem [docs/bruno-api](docs/bruno-api/README.md)  |
 | Kiểm tra nhanh    | `pnpm verify`                                          |
 | Test với database | `pnpm test:feature`, cần `pnpm db:up`                  |
 | Sửa schema        | `pnpm db:migrate --name <tên>`, rồi `pnpm db:generate` |

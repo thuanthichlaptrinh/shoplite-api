@@ -64,4 +64,4 @@ Không test những gì Nest hay Prisma đã lo.
 
 ## 5. Xong
 
-Chạy `pnpm verify` và `pnpm test:feature`, rồi sửa doc theo [định nghĩa hoàn thành](../definition-of-done.md).
+Thêm file `.yml` cho API vào [bộ Bruno](../bruno-api/README.md) và chạy thử. Sau đó chạy `pnpm verify` và `pnpm test:feature`, rồi sửa doc theo [định nghĩa hoàn thành](../definition-of-done.md).

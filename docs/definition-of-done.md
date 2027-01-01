@@ -25,6 +25,7 @@ Không xóa test, nới lint hay thêm ngoại lệ vào `.dependency-cruiser.cj
 | Việc đã làm xong            | `task-db/tasks.md`; cột Ghi chú của test case đã có test tự động |                                                                  |
 | Cách viết code, công cụ     |                                                                  | `docs/module-conventions.md` hoặc `docs/nestjs-guide.md`         |
 | Thay một quyết định cũ      |                                                                  | File mới trong `docs/decisions/`, sửa dòng cũ trỏ sang           |
+| Thêm, bỏ, đổi API           |                                                                  | File `.yml` trong `docs/bruno-api/`; test báo lỗi khi thiếu      |
 | Khóa thông báo lỗi mới      |                                                                  | Thêm câu dịch vào `locales/` của app dùng nó trong `shoplite-ui` |
 
 Code và spec khác nhau thì phải sửa một trong hai ngay, không để lệch.

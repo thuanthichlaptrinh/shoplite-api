@@ -57,5 +57,6 @@ Chưa dùng microservices, Kafka, Elasticsearch, GraphQL, Kubernetes. Ứng dụ
 ## Tài liệu
 
 - [AGENTS.md](AGENTS.md): điểm bắt đầu cho agent và người mới
+- [docs/bruno-api/](docs/bruno-api/README.md): gọi thử API bằng Bruno
 - [docs/](docs/README.md): quy ước, hướng dẫn dùng NestJS, cách thêm tính năng, lỗi hay gặp
 - Repo `shoplite-doc`: nghiệp vụ, spec từng API, quyền, milestone, task, test case

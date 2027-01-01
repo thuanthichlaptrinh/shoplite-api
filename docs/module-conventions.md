@@ -103,5 +103,6 @@ Pipe, interceptor, filter đều là của Nest và đăng ký một chỗ trong
 ## Test
 
 - **Unit** là mặc định: `domain` chạy trực tiếp, use case chạy với port giả. Không cần Nest hay database.
+- `test/feature` giữ các test không thuộc module nào, ví dụ bộ Bruno có đủ API không.
 - **Feature** chạy qua HTTP với PostgreSQL thật, khi cần transaction, ràng buộc hoặc hợp đồng API.
 - Viết test cho phần vừa quan trọng vừa dễ sai: tiền, tồn kho, phân quyền, trạng thái đơn, tranh chấp ghi. Không test những gì framework đã lo.
