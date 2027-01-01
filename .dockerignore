@@ -1,0 +1,13 @@
+.git
+.claude
+.env
+.env.*
+!.env.example
+.DS_Store
+node_modules
+dist
+coverage
+src/generated
+*.tsbuildinfo
+compose*.yml
+Makefile
