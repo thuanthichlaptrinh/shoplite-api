@@ -1,0 +1,23 @@
+name: shoplite
+
+services:
+  postgres:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shoplite
+      POSTGRES_USER: shoplite
+      POSTGRES_PASSWORD: shoplite
+    ports:
+      # 5433 so it can run next to another local PostgreSQL on 5432.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - shoplite-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'shoplite', '-d', 'shoplite']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  shoplite-pgdata:

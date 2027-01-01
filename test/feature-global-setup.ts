@@ -1,0 +1,14 @@
+import 'dotenv/config';
+import { execFileSync } from 'node:child_process';
+
+/** Points the whole run at the test database and migrates it. */
+export default function setup(): void {
+  const url = process.env.TEST_DATABASE_URL;
+  // The tests truncate tables, so refuse anything that does not look like a test database.
+  if (!url || !new URL(url).pathname.endsWith('_test')) {
+    throw new Error('TEST_DATABASE_URL must point to a database whose name ends with _test.');
+  }
+
+  process.env.DATABASE_URL = url;
+  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { stdio: 'pipe' });
+}
