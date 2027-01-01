@@ -1,0 +1,110 @@
+// Owner: src/modules/identity
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  // Lower case. Unique among rows that are not deleted: partial index uq_mst_user_email in the migration.
+  email              String    @db.VarChar(254)
+  passwordHash       String    @map("password_hash") @db.VarChar(255)
+  fullName           String    @map("full_name") @db.VarChar(100)
+  // ACTIVE | LOCKED, checked in the migration.
+  status             String    @default("ACTIVE") @db.VarChar(20)
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdBy          Int?      @map("created_by")
+  updatedBy          Int?      @map("updated_by")
+  lockVersion        Int       @default(0) @map("lock_version")
+
+  roles         UserRole[]
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@map("mst_user")
+}
+
+model Role {
+  id          Int       @id @default(autoincrement())
+  // Code and name are unique among rows that are not deleted: partial indexes in the migration.
+  code        String    @db.VarChar(50)
+  name        String    @db.VarChar(100)
+  description String    @default("") @db.VarChar(300)
+  isSystem    Boolean   @default(false) @map("is_system")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdBy   Int?      @map("created_by")
+  updatedBy   Int?      @map("updated_by")
+  lockVersion Int       @default(0) @map("lock_version")
+
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("mst_role")
+}
+
+model RolePermission {
+  roleId     Int      @map("role_id")
+  // A code from src/modules/identity/domain/permission.ts
+  permission String   @db.VarChar(50)
+  createdBy  Int?     @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict, map: "fk_mst_role_permission_role")
+
+  @@id([roleId, permission])
+  @@map("mst_role_permission")
+}
+
+model UserRole {
+  userId    Int      @map("user_id")
+  roleId    Int      @map("role_id")
+  createdBy Int?     @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, map: "fk_mst_user_role_user")
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict, map: "fk_mst_user_role_role")
+
+  @@id([userId, roleId])
+  @@index([roleId], map: "idx_mst_user_role_role_id")
+  @@map("mst_user_role")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  // Shared by every token that comes from one sign-in.
+  familyId  String    @map("family_id") @db.Uuid
+  // SHA-256. The token itself is never stored.
+  tokenHash String    @unique(map: "uq_tmp_refresh_token_hash") @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict, map: "fk_tmp_refresh_token_user")
+
+  @@index([familyId], map: "idx_tmp_refresh_token_family")
+  @@index([userId], map: "idx_tmp_refresh_token_user")
+  @@map("tmp_refresh_token")
+}
+
+// Append only.
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int      @map("actor_id")
+  action     String   @db.VarChar(50)
+  targetType String   @map("target_type") @db.VarChar(30)
+  targetId   Int      @map("target_id")
+  reason     String?  @db.VarChar(200)
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict, map: "fk_t_audit_log_actor")
+
+  @@index([targetType, targetId, id], map: "idx_t_audit_log_target")
+  @@index([actorId, id], map: "idx_t_audit_log_actor")
+  @@map("t_audit_log")
+}
