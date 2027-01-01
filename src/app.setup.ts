@@ -1,22 +1,21 @@
-import type { INestApplication } from '@nestjs/common';
+import { VersioningType, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from './shared/config/env.js';
-import { ApiExceptionFilter } from './shared/http/api-exception.filter.js';
 import { REQUEST_ID_HEADER, requestIdMiddleware } from './shared/http/request-id.middleware.js';
-import { createValidationPipe } from './shared/http/validation.js';
 
-/** HTTP behaviour shared by main.ts and the feature tests, so tests see the real contract. */
+/** What only the app object can set up. Shared by main.ts and the feature tests. */
 export function setupApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
+  // Here rather than in a module, so it also runs before the body parser rejects broken JSON.
   app.use(requestIdMiddleware);
   app.enableCors({
     origin: config.get('CORS_ORIGINS', { infer: true }),
     credentials: true,
     exposedHeaders: [REQUEST_ID_HEADER],
   });
-  app.setGlobalPrefix('api/v1');
-  app.useGlobalPipes(createValidationPipe());
-  app.useGlobalFilters(new ApiExceptionFilter());
+  // Together: /api/v1/...
+  app.setGlobalPrefix('api');
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.enableShutdownHooks();
 }

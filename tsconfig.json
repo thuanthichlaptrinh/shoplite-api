@@ -3,6 +3,7 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "ES2023",
+    "lib": ["ES2024"],
     "strict": true,
     "strictPropertyInitialization": false,
     "noUncheckedIndexedAccess": true,

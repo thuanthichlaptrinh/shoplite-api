@@ -1,4 +1,8 @@
-import { UnprocessableEntityException, ValidationPipe, type ValidationError } from '@nestjs/common';
+import {
+  UnprocessableEntityException,
+  type ValidationError,
+  type ValidationPipeOptions,
+} from '@nestjs/common';
 import type { ErrorDetail } from './error-detail.js';
 
 /** class-validator constraint name -> public rule token. Anything else is reported as `invalid`. */
@@ -39,11 +43,10 @@ export function toErrorDetails(errors: ValidationError[], parent = ''): ErrorDet
   });
 }
 
-export function createValidationPipe(): ValidationPipe {
-  return new ValidationPipe({
-    transform: true,
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    exceptionFactory: (errors) => new ValidationFailedException(toErrorDetails(errors)),
-  });
-}
+/** Options of Nest's own ValidationPipe. */
+export const VALIDATION_OPTIONS: ValidationPipeOptions = {
+  transform: true,
+  whitelist: true,
+  forbidNonWhitelisted: true,
+  exceptionFactory: (errors) => new ValidationFailedException(toErrorDetails(errors)),
+};
