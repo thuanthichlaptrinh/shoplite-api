@@ -4,7 +4,7 @@ Backend của ShopLite, một sàn thương mại điện tử thu gọn lấy c
 
 > xem sản phẩm → giỏ hàng → đặt hàng → thanh toán → người bán xử lý đơn
 
-**Trạng thái:** giai đoạn 1. Đã có module `catalog`: danh mục, sản phẩm, và API xem hàng cho người mua.
+**Trạng thái:** xong backend giai đoạn 1 và 2. Đã có `catalog` (danh mục, sản phẩm, API xem hàng) và `identity` (đăng nhập, người dùng, role, quyền).
 
 ## Chạy
 
@@ -27,7 +27,9 @@ pnpm dev            # http://127.0.0.1:3000/docs
 | `pnpm db:migrate --name <tên>` | Tạo và chạy migration mới sau khi sửa schema                  |
 | `pnpm db:studio`               | Xem dữ liệu                                                   |
 
-> API `/admin` **chưa có đăng nhập** cho tới giai đoạn 2, nên mặc định chỉ nghe ở `127.0.0.1`. Đừng deploy trước lúc đó.
+**Đăng nhập thử:** `pnpm db:seed` tạo một `SUPER_ADMIN` theo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` trong `.env`. Gọi `POST /api/v1/auth/login`, đổi mật khẩu ở `POST /api/v1/auth/password/change`, rồi bấm **Authorize** ở Swagger và dán `access_token`.
+
+> Các giá trị trong `.env.example` chỉ dùng ở máy mình. Chạy thật thì phải đổi `JWT_SECRET` và mật khẩu, và để `COOKIE_SECURE=true`.
 
 ## Các repo
 

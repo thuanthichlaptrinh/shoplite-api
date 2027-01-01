@@ -23,7 +23,7 @@ flowchart LR
 
 `pnpm arch:check` chặn import sai, cấu hình ở `.dependency-cruiser.cjs`. Ngoài bảng trên còn có: module này chỉ gọi module khác qua `public-api/`, `shared/` không import `modules/`, không có import vòng.
 
-**Ngoại lệ:** `application` được import `@nestjs/common`, chỉ để dùng `@Injectable()`. Bỏ nốt nó thì phải khai báo tay từng use case trong module, tốn công mà không được thêm gì.
+**Ngoại lệ:** `application` được import `@nestjs/common`, chỉ để dùng `@Injectable()` và `Logger`. Bỏ `@Injectable()` thì phải khai báo tay từng use case trong module, tốn công mà không được thêm gì.
 
 ## Cấu trúc
 
@@ -45,7 +45,7 @@ src/
     ├── infrastructure/
     │   └── persistence/     # repository dùng Prisma
     ├── http/                # controller, requests/, resources/
-    ├── public-api/          # thứ duy nhất module khác được import
+    ├── public-api/          # thứ duy nhất module khác được import, gom ở index.ts
     ├── tests/unit, tests/feature
     ├── <tên>.module.ts
     └── README.md            # module sở hữu bảng nào, luật gì

@@ -27,6 +27,16 @@ Trong `shoplite-doc`: dòng của API trong `api-list.csv`, file spec, các quy 
 | 8      | `http/admin-product.controller.ts`                        | Nối 6 → 4 → 7                                                                                                  |
 | 9      | `catalog.module.ts`                                       | Khai báo controller, use case, port                                                                            |
 
+**Phân quyền** khai báo ngay trên route, ở bước 8:
+
+| Route            | Khai báo                                                           |
+| ---------------- | ------------------------------------------------------------------ |
+| `/admin/…`       | `@RequirePermission('product.manage')`. Thiếu thì test báo lỗi     |
+| Ai cũng xem được | `@Public()`                                                        |
+| Còn lại          | Không ghi gì: đăng nhập là đủ. Lấy người gọi bằng `@CurrentUser()` |
+
+Quyền mới thì thêm vào `identity/domain/permission.ts` và `permission-list.csv`.
+
 ## 3. Kiểm tra ở đâu
 
 | Loại                                      | Chỗ                                                       | Ví dụ                 |
@@ -41,6 +51,14 @@ Việc trong nhóm cuối mà chỉ kiểm tra ở action thì sớm muộn cũn
 
 - **Unit** cho thứ tự và quyết định của use case: `delete-category.action.spec.ts` kiểm tra rằng khóa trước rồi mới tìm sản phẩm.
 - **Feature** cho hợp đồng API và tranh chấp: `product.spec.ts` có test vừa thêm sản phẩm vừa xóa danh mục cùng lúc.
+
+Test cần đăng nhập thì dùng `createUser` và `clientFor` trong `test/users.ts`:
+
+```ts
+const staff = await createUser(app, ['product.view']);
+const api = await clientFor(app, staff.email);
+await api().get('/api/v1/admin/products').expect(200);
+```
 
 Không test những gì Nest hay Prisma đã lo.
 

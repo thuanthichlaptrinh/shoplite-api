@@ -75,10 +75,21 @@ Trả 404 thay cho 403 với dữ liệu của người khác để không lộ 
 
 Bản ghi sửa được có `lock_version`. Client gửi lại đúng số đã đọc lúc mở form: trong body với `PUT`, trên query với `DELETE`. Nếu người khác đã sửa trước, API trả 409 `DB_OPTIMISTIC_LOCK_FAILED`.
 
-## Xác thực (từ GĐ 2)
+## Xác thực
 
-- Access token sống ngắn, gửi qua `Authorization: Bearer <token>`, frontend chỉ giữ trong bộ nhớ.
-- Refresh token nằm trong cookie `httpOnly`, đổi mới mỗi lần dùng.
+- Mọi API cần đăng nhập, trừ phần xem hàng, đăng ký, đăng nhập, đổi token, đăng xuất và webhook.
+- **Access token** sống 15 phút, gửi qua `Authorization: Bearer <token>`. Frontend chỉ giữ trong bộ nhớ.
+- **Refresh token** nằm trong cookie `httpOnly`, chỉ gửi tới `/api/v1/auth`, đổi mới mỗi lần dùng. Dùng lại token cũ thì cả phiên bị thu hồi, nên mỗi lúc chỉ được một request gọi `/auth/refresh`.
+- **API `/admin`** kiểm tra từng quyền, đọc từ database ở mỗi request.
+
+| `code`                     | Status | Frontend làm gì                            |
+| -------------------------- | ------ | ------------------------------------------ |
+| `UNAUTHENTICATED`          | 401    | Gọi `/auth/refresh` một lần rồi thử lại    |
+| `REFRESH_TOKEN_INVALID`    | 401    | Xóa phiên, sang màn đăng nhập              |
+| `INVALID_CREDENTIALS`      | 401    | Báo sai email hoặc mật khẩu                |
+| `ACCOUNT_LOCKED`           | 403    | Báo tài khoản bị khóa                      |
+| `PASSWORD_CHANGE_REQUIRED` | 403    | Mở form đổi mật khẩu                       |
+| `FORBIDDEN`                | 403    | Tải lại quyền bằng `/auth/me`, vẽ lại menu |
 
 ## Idempotency (từ GĐ 4)
 

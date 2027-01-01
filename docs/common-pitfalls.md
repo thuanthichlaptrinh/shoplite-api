@@ -35,6 +35,8 @@ Tra theo việc đang sửa, đọc mục đó trước khi viết và một l�
 - Khóa ngoại không chặn được xóa mềm.
 - Khóa nhiều dòng thì theo `id` tăng dần, nếu không hai bên khóa chéo nhau.
 - Lấy khóa ngoài transaction thì khóa nhả ngay. Repository gọi `assertActive()` để báo lỗi sớm.
+- Ném lỗi bên trong transaction khi có thứ cần được lưu lại: nó bị rollback. Xem `RefreshSessionAction`.
+- Băm mật khẩu hoặc gọi mạng trong transaction. Làm trước, rồi vào transaction đọc lại dữ liệu đã khóa.
 - Chuyển trạng thái bằng một câu có điều kiện trạng thái cũ, không đọc rồi mới ghi.
 
 ## 5. Danh sách
@@ -47,7 +49,9 @@ Tra theo việc đang sửa, đọc mục đó trước khi viết và một l�
 
 - Nhận `shop_id`, `user_id` từ client. Lấy từ người đang đăng nhập.
 - Trả 403 cho dữ liệu của người khác làm lộ là nó có tồn tại. Trả 404.
-- Thêm route `/admin` mà quên khai báo quyền (từ M2).
+- Thêm route `/admin` mà quên `@RequirePermission`. Test trong `staff.spec.ts` bắt được.
+- Thao tác trên một người mà quên `assertMayManage`: nhân viên cấp lại mật khẩu cho người có quyền cao hơn là chiếm được tài khoản đó.
+- Kiểm tra quyền bằng tên role. Kiểm tra bằng quyền, vì role do người dùng tạo và đổi được.
 
 ## 7. Bên ngoài
 

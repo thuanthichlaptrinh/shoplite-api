@@ -137,7 +137,7 @@ Biến thể: nơi giữ giá và tồn kho. M3, thiết kế.
 
 ### `mst_user`
 
-Tài khoản: người mua, người bán, nhân viên. M2, thiết kế.
+Tài khoản: người mua, người bán, nhân viên. M2, đã có.
 
 | Cột                    | Kiểu           | Null  | Mặc định   | Khóa | Mô tả                                   |
 | ---------------------- | -------------- | ----- | ---------- | ---- | --------------------------------------- |
@@ -162,7 +162,7 @@ Tài khoản: người mua, người bán, nhân viên. M2, thiết kế.
 
 ### `mst_role`
 
-Role. Có sẵn `SUPER_ADMIN`, `BUYER`, `SELLER`, còn lại do admin tạo. M2, thiết kế.
+Role. Có sẵn `SUPER_ADMIN`, `BUYER`, `SELLER`, còn lại do admin tạo. M2, đã có.
 
 | Cột            | Kiểu           | Null  | Mặc định | Khóa | Mô tả                     |
 | -------------- | -------------- | ----- | -------- | ---- | ------------------------- |
@@ -185,7 +185,7 @@ Role. Có sẵn `SUPER_ADMIN`, `BUYER`, `SELLER`, còn lại do admin tạo. M2,
 
 ### `mst_role_permission`
 
-Role nào có quyền nào. M2, thiết kế.
+Role nào có quyền nào. M2, đã có.
 
 | Cột          | Kiểu           | Null  | Mặc định | Khóa              | Mô tả                                      |
 | ------------ | -------------- | ----- | -------- | ----------------- | ------------------------------------------ |
@@ -196,7 +196,7 @@ Role nào có quyền nào. M2, thiết kế.
 
 ### `mst_user_role`
 
-Người dùng giữ role nào. M2, thiết kế.
+Người dùng giữ role nào. M2, đã có.
 
 | Cột          | Kiểu           | Null  | Mặc định | Khóa              | Mô tả     |
 | ------------ | -------------- | ----- | -------- | ----------------- | --------- |
@@ -211,7 +211,7 @@ Người dùng giữ role nào. M2, thiết kế.
 
 ### `tmp_refresh_token`
 
-Phiên đăng nhập. M2, thiết kế.
+Phiên đăng nhập. M2, đã có.
 
 | Cột          | Kiểu           | Null  | Mặc định | Khóa          | Mô tả                                            |
 | ------------ | -------------- | ----- | -------- | ------------- | ------------------------------------------------ |
@@ -232,7 +232,7 @@ Phiên đăng nhập. M2, thiết kế.
 
 ### `t_audit_log`
 
-Nhật ký thao tác quản trị. Chỉ thêm, không sửa, không xóa. M2, thiết kế.
+Nhật ký thao tác quản trị. Chỉ thêm, không sửa, không xóa. M2, đã có.
 
 | Cột           | Kiểu           | Null  | Mặc định | Khóa          | Mô tả                                      |
 | ------------- | -------------- | ----- | -------- | ------------- | ------------------------------------------ |

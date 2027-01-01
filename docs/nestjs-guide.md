@@ -4,28 +4,32 @@
 
 ## Đang dùng
 
-| Cần                          | Dùng của Nest                                                                                                  | Ở đâu                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Biến môi trường              | `ConfigModule` với `validationSchema` là schema zod. Đọc bằng `ConfigService<Env, true>`                       | `shared/config/env.ts`                       |
-| Kiểm tra body, query         | `ValidationPipe`, đăng ký bằng `APP_PIPE`                                                                      | `app.module.ts`, `shared/http/validation.ts` |
-| Kiểm tra `id` trên URL       | `ParseIntPipe`, mở rộng thành `ParseIdPipe` để chặn số quá lớn                                                 | `shared/http/parse-id.pipe.ts`               |
-| Ghép request có phần chung   | `IntersectionType`, `PartialType`, `PickType`, `OmitType` của `@nestjs/swagger`                                | `UpdateProductRequest`                       |
-| Bọc kết quả trong `{ data }` | Interceptor, đăng ký bằng `APP_INTERCEPTOR`                                                                    | `shared/http/envelope.interceptor.ts`        |
-| Đổi lỗi thành `{ error }`    | Exception filter, đăng ký bằng `APP_FILTER`                                                                    | `shared/http/api-exception.filter.ts`        |
-| `/api/v1`                    | `setGlobalPrefix` và `enableVersioning` kiểu URI                                                               | `app.setup.ts`                               |
-| Swagger                      | Plugin của `@nestjs/swagger` trong `nest-cli.json`: tự đọc kiểu, giá trị mặc định, quy tắc kiểm tra và comment | `*.request.ts`, `*.resource.ts`              |
-| Nối port với bản hiện thực   | Custom provider `{ provide, useClass }`                                                                        | `*.module.ts`                                |
-| Mở, đóng kết nối database    | `OnModuleInit`, `OnModuleDestroy`, `enableShutdownHooks`                                                       | `shared/database/prisma.service.ts`          |
-| Log                          | `Logger`                                                                                                       |                                              |
-| Test qua HTTP                | `Test.createTestingModule`                                                                                     | `test/create-test-app.ts`                    |
+| Cần                          | Dùng của Nest                                                                                                  | Ở đâu                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Biến môi trường              | `ConfigModule` với `validationSchema` là schema zod. Đọc bằng `ConfigService<Env, true>`                       | `shared/config/env.ts`                           |
+| Kiểm tra body, query         | `ValidationPipe`, đăng ký bằng `APP_PIPE`                                                                      | `app.module.ts`, `shared/http/validation.ts`     |
+| Kiểm tra `id` trên URL       | `ParseIntPipe`, mở rộng thành `ParseIdPipe` để chặn số quá lớn                                                 | `shared/http/parse-id.pipe.ts`                   |
+| Ghép request có phần chung   | `IntersectionType`, `PartialType`, `PickType`, `OmitType` của `@nestjs/swagger`                                | `UpdateProductRequest`                           |
+| Bọc kết quả trong `{ data }` | Interceptor, đăng ký bằng `APP_INTERCEPTOR`                                                                    | `shared/http/envelope.interceptor.ts`            |
+| Đổi lỗi thành `{ error }`    | Exception filter, đăng ký bằng `APP_FILTER`                                                                    | `shared/http/api-exception.filter.ts`            |
+| `/api/v1`                    | `setGlobalPrefix` và `enableVersioning` kiểu URI                                                               | `app.setup.ts`                                   |
+| Swagger                      | Plugin của `@nestjs/swagger` trong `nest-cli.json`: tự đọc kiểu, giá trị mặc định, quy tắc kiểm tra và comment | `*.request.ts`, `*.resource.ts`                  |
+| Nối port với bản hiện thực   | Custom provider `{ provide, useClass }`                                                                        | `*.module.ts`                                    |
+| Ai đang gọi                  | Guard, đăng ký bằng `APP_GUARD`. **Mọi route đều cần đăng nhập**, trừ route có `@Public()`                     | `identity/http/guards/authentication.guard.ts`   |
+| Được làm không               | Guard đọc `@RequirePermission('shop.view')`, tạo bằng `Reflector.createDecorator`                              | `identity/http/guards/permission.guard.ts`       |
+| Người đang đăng nhập         | `@CurrentUser()`, `@CurrentAccess()`, tạo bằng `createParamDecorator`                                          | `identity/public-api/current-user.decorator.ts`  |
+| Token                        | `JwtModule.registerAsync` và `JwtService` của `@nestjs/jwt`                                                    | `identity/infrastructure/security/jwt-tokens.ts` |
+| Cookie                       | `cookie-parser`, đọc và ghi bằng `@Req()`, `@Res({ passthrough: true })` theo tài liệu của Nest                | `identity/http/auth.controller.ts`               |
+| Header riêng của một route   | `@Header('Cache-Control', 'no-store')`                                                                         | `admin-user.controller.ts`                       |
+| Quét mọi route trong test    | `DiscoveryService`, `MetadataScanner`                                                                          | `identity/tests/feature/staff.spec.ts`           |
+| Mở, đóng kết nối database    | `OnModuleInit`, `OnModuleDestroy`, `enableShutdownHooks`                                                       | `shared/database/prisma.service.ts`              |
+| Log                          | `Logger`                                                                                                       |                                                  |
+| Test qua HTTP                | `Test.createTestingModule`                                                                                     | `test/create-test-app.ts`                        |
 
 ## Sẽ dùng khi tới lượt
 
 | Cần                      | Dùng                                                                            | Milestone |
 | ------------------------ | ------------------------------------------------------------------------------- | --------- |
-| Token                    | `@nestjs/jwt`                                                                   | M2        |
-| Đăng nhập, quyền         | Guard đăng ký bằng `APP_GUARD`; quyền khai báo bằng `Reflector.createDecorator` | M2        |
-| Người đang đăng nhập     | `createParamDecorator`                                                          | M2        |
 | Nhận file                | `FileInterceptor`, `ParseFilePipe`, `MaxFileSizeValidator`, `FileTypeValidator` | M3        |
 | Tác vụ định kỳ           | `@nestjs/schedule`                                                              | M5        |
 | Queue                    | `@nestjs/bullmq`                                                                | M5        |

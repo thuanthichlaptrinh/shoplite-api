@@ -1,12 +1,12 @@
 ﻿Bảng,Module,Loại,Dùng để,Khóa ngoại tới,Xóa mềm,Milestone,Trạng thái
 mst_category,catalog,Dữ liệu gốc,"Danh mục, dạng cây",mst_category,Có,M1,Đã có
 mst_product,catalog,Dữ liệu gốc,Sản phẩm,mst_category; mst_shop,Có,M1,Đã có
-mst_user,identity,Dữ liệu gốc,"Tài khoản: người mua, người bán, nhân viên",,Có,M2,Thiết kế
-mst_role,identity,Dữ liệu gốc,"Role. Có sẵn SUPER_ADMIN, BUYER, SELLER, còn lại do admin tạo",,Có,M2,Thiết kế
-mst_role_permission,identity,Dữ liệu gốc,Role nào có quyền nào,mst_role,Không,M2,Thiết kế
-mst_user_role,identity,Dữ liệu gốc,Người dùng giữ role nào,mst_user; mst_role,Không,M2,Thiết kế
-tmp_refresh_token,identity,"Tạm, có hạn",Phiên đăng nhập,mst_user,Không,M2,Thiết kế
-t_audit_log,identity,"Giao dịch, lịch sử","Nhật ký thao tác quản trị. Chỉ thêm, không sửa, không xóa",mst_user,Không,M2,Thiết kế
+mst_user,identity,Dữ liệu gốc,"Tài khoản: người mua, người bán, nhân viên",,Có,M2,Đã có
+mst_role,identity,Dữ liệu gốc,"Role. Có sẵn SUPER_ADMIN, BUYER, SELLER, còn lại do admin tạo",,Có,M2,Đã có
+mst_role_permission,identity,Dữ liệu gốc,Role nào có quyền nào,mst_role,Không,M2,Đã có
+mst_user_role,identity,Dữ liệu gốc,Người dùng giữ role nào,mst_user; mst_role,Không,M2,Đã có
+tmp_refresh_token,identity,"Tạm, có hạn",Phiên đăng nhập,mst_user,Không,M2,Đã có
+t_audit_log,identity,"Giao dịch, lịch sử","Nhật ký thao tác quản trị. Chỉ thêm, không sửa, không xóa",mst_user,Không,M2,Đã có
 mst_shop,shop,Dữ liệu gốc,Shop của người bán,mst_user,Có,M3,Thiết kế
 mst_product_variant,catalog,Dữ liệu gốc,Biến thể: nơi giữ giá và tồn kho,mst_product; mst_shop,Có,M3,Thiết kế
 mst_product_image,catalog,Dữ liệu gốc,Ảnh sản phẩm,mst_product,Không,M3,Thiết kế
