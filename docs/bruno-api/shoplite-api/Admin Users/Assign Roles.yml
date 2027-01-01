@@ -1,0 +1,38 @@
+info:
+  name: Assign Roles
+  type: http
+  seq: 11
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/api/v1/admin/users/{{userId}}/roles'
+  body:
+    type: json
+    data: |-
+      {
+        "role_ids": [],
+        "lock_version": {{userLockVersion}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("leaves only BUYER", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.roles.map((role) => role.code)).to.deep.equal(["BUYER"]);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("userLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-09-API-08. Mảng rỗng là gỡ hết role quản trị. `BUYER`, `SELLER` không bị đụng tới.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

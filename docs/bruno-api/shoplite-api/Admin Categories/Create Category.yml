@@ -1,0 +1,39 @@
+info:
+  name: Create Category
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/categories'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Danh mục Bruno",
+        "slug": "bruno-{{$timestamp}}",
+        "parent_id": null
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("creates a category", function() {
+          expect(res.getStatus()).to.equal(201);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("categoryId", data.id);
+          bru.setVar("categoryLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-01-API-03. `parent_id` là `null` thì tạo danh mục gốc.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

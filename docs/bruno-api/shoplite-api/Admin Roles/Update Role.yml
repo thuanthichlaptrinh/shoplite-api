@@ -1,0 +1,40 @@
+info:
+  name: Update Role
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/api/v1/admin/roles/{{roleId}}'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Role Bruno {{$timestamp}}",
+        "description": "Đã sửa",
+        "permissions": ["shop.view", "shop.moderate"],
+        "lock_version": {{roleLockVersion}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("replaces the permissions", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.permissions).to.deep.equal(["shop.view", "shop.moderate"]);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("roleLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-11-API-04. Thay toàn bộ quyền, có hiệu lực ngay.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

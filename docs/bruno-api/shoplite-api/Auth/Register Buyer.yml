@@ -1,0 +1,42 @@
+info:
+  name: Register Buyer
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/auth/register'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{buyerEmail}}",
+        "password": "mat-khau-1",
+        "full_name": "Người mua Bruno"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("buyerEmail", "bruno-" + Date.now() + "@example.com");
+    - type: tests
+      code: |-
+        test("registers a buyer", function() {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().data.user.roles).to.deep.equal(["BUYER"]);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("buyer_access_token", data.access_token);
+        }
+
+docs: |-
+  AUTH-API-01. Tạo người mua mới mỗi lần chạy và đăng nhập luôn. Cookie `refresh_token` được Bruno tự giữ.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

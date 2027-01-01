@@ -14,7 +14,7 @@ export default defineConfig({
         test: {
           name: 'feature',
           globals: true,
-          include: ['src/**/tests/feature/**/*.spec.ts'],
+          include: ['src/**/tests/feature/**/*.spec.ts', 'test/feature/**/*.spec.ts'],
           globalSetup: ['./test/feature-global-setup.ts'],
           // Every file shares one database.
           fileParallelism: false,

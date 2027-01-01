@@ -1,0 +1,43 @@
+info:
+  name: Update Product
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/api/v1/admin/products/{{productId}}'
+  body:
+    type: json
+    data: |-
+      {
+        "category_id": {{categoryId}},
+        "name": "Sản phẩm Bruno",
+        "slug": "san-pham-bruno-{{$timestamp}}",
+        "description": null,
+        "price": 249000,
+        "stock": 10,
+        "lock_version": {{productLockVersion}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates it", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.price).to.equal(249000);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("productLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-02-API-04. Gửi đủ mọi trường.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,48 @@
+info:
+  name: List Users
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/admin/users?page=1&per_page=20&sort=-created_at'
+  params:
+    - name: page
+      value: '1'
+      type: query
+    - name: per_page
+      value: '20'
+      type: query
+    - name: sort
+      value: '-created_at'
+      type: query
+    - name: keyword
+      value: 'admin'
+      type: query
+      disabled: true
+    - name: status
+      value: 'ACTIVE'
+      type: query
+      disabled: true
+    - name: role_id
+      value: '1'
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("lists users", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+docs: |-
+  AD-09-API-01. `status`: `ACTIVE`, `LOCKED`.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

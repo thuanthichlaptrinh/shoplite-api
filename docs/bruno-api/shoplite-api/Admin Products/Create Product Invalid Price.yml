@@ -1,0 +1,38 @@
+info:
+  name: Create Product Invalid Price
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/products'
+  body:
+    type: json
+    data: |-
+      {
+        "category_id": {{categoryId}},
+        "name": "Sản phẩm Bruno",
+        "slug": "san-pham-bruno-{{$timestamp}}",
+        "description": null,
+        "price": 0,
+        "stock": 10
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("names the wrong field", function() {
+          expect(res.getStatus()).to.equal(422);
+          expect(res.getBody().error.details[0].field).to.equal("price");
+        });
+
+docs: |-
+  AD-02-API-03 với giá 0 (PRD-03): 422, lỗi nằm ở trường `price`.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

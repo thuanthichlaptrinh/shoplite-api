@@ -1,0 +1,31 @@
+info:
+  name: Lock Myself
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/users/{{adminId}}/lock'
+  body:
+    type: json
+    data: |-
+      { "reason": "Thử từ Bruno" }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("is refused", function() {
+          expect(res.getStatus()).to.equal(422);
+          expect(res.getBody().error.details[0].rule).to.equal("cannot_change_self");
+        });
+
+docs: |-
+  AD-09-API-06 trên chính mình (USER-04): 422.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

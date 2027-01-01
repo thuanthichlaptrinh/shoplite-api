@@ -1,0 +1,19 @@
+opencollection: 1.0.0
+
+info:
+  name: shoplite-api
+config:
+  proxy:
+    inherit: true
+
+request:
+  # The requests that need a signed-in user say `auth: inherit`. "Login Admin" fills in the token.
+  auth:
+    type: bearer
+    token: '{{access_token}}'
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

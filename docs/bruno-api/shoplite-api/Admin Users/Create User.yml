@@ -1,0 +1,40 @@
+info:
+  name: Create User
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/users'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "nhanvien-{{$timestamp}}@example.com",
+        "full_name": "Nhân viên Bruno",
+        "role_ids": [{{roleId}}]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the password once", function() {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getBody().data.temporary_password).to.have.lengthOf.at.least(12);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("userId", data.id);
+          bru.setVar("userLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-09-API-03. Chạy "Create Role" trước. `temporary_password` chỉ có trong phản hồi này.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

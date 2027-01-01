@@ -1,0 +1,30 @@
+info:
+  name: Delete Product
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/api/v1/admin/products/{{productId}}?lock_version={{productLockVersion}}'
+  params:
+    - name: lock_version
+      value: '{{productLockVersion}}'
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes it", function() {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+docs: |-
+  AD-02-API-05. Xóa mềm.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

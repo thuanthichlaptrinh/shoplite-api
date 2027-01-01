@@ -1,0 +1,31 @@
+info:
+  name: Delete Category In Use
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}?lock_version={{categoryLockVersion}}'
+  params:
+    - name: lock_version
+      value: '{{categoryLockVersion}}'
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("is refused", function() {
+          expect(res.getStatus()).to.equal(422);
+          expect(res.getBody().error.details[0].rule).to.equal("category_has_products");
+        });
+
+docs: |-
+  AD-01-API-05 khi danh mục còn sản phẩm (PRD-05): 422.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

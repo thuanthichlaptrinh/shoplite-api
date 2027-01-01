@@ -10,6 +10,8 @@ export default function setup(): void {
   }
 
   process.env.DATABASE_URL = url;
+  // Fixed, so the result does not depend on anybody's .env.
+  process.env.CORS_ORIGINS = 'http://localhost:5276';
   process.env.JWT_SECRET ??= 'only-for-tests-only-for-tests-only';
   execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { stdio: 'pipe' });
 }

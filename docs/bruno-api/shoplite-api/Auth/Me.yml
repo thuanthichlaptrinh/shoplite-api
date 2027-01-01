@@ -1,0 +1,28 @@
+info:
+  name: Me
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/auth/me'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("is the super admin", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.roles).to.include("SUPER_ADMIN");
+          expect(res.getBody().data.permissions).to.include("role.manage");
+        });
+
+docs: |-
+  AUTH-API-05. Role và quyền hiện tại, đọc từ database.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

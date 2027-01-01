@@ -1,0 +1,39 @@
+info:
+  name: Update Category
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Danh mục Bruno đã sửa",
+        "slug": "bruno-{{$timestamp}}",
+        "parent_id": null,
+        "lock_version": {{categoryLockVersion}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates it", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("categoryLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-01-API-04. Gửi lại `lock_version` đã đọc; số cũ thì nhận 409.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

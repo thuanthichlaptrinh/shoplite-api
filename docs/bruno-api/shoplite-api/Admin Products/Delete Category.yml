@@ -1,0 +1,30 @@
+info:
+  name: Delete Category
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/api/v1/admin/categories/{{categoryId}}?lock_version={{categoryLockVersion}}'
+  params:
+    - name: lock_version
+      value: '{{categoryLockVersion}}'
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes it", function() {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+docs: |-
+  AD-01-API-05. Đặt ở đây vì phải xóa sản phẩm trước.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

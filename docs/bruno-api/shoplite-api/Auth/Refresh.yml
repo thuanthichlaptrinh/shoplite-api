@@ -1,0 +1,30 @@
+info:
+  name: Refresh
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/auth/refresh'
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("trades the cookie for a new token", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("access_token", data.access_token);
+        }
+
+docs: |-
+  AUTH-API-03. Dùng cookie của lần đăng nhập gần nhất, nên phải chạy sau "Login Admin". Cần `COOKIE_SECURE=false` khi chạy qua http.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

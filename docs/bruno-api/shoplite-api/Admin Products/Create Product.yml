@@ -1,0 +1,42 @@
+info:
+  name: Create Product
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/products'
+  body:
+    type: json
+    data: |-
+      {
+        "category_id": {{categoryId}},
+        "name": "Sản phẩm Bruno",
+        "slug": "san-pham-bruno-{{$timestamp}}",
+        "description": null,
+        "price": 199000,
+        "stock": 10
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("creates a product", function() {
+          expect(res.getStatus()).to.equal(201);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("productId", data.id);
+          bru.setVar("productLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-02-API-03. Chạy "Create Category" trước. Gỡ ở M3.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

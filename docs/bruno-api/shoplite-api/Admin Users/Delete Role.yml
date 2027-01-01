@@ -1,0 +1,30 @@
+info:
+  name: Delete Role
+  type: http
+  seq: 13
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/api/v1/admin/roles/{{roleId}}?lock_version={{roleLockVersion}}'
+  params:
+    - name: lock_version
+      value: '{{roleLockVersion}}'
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes it", function() {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+docs: |-
+  AD-11-API-05. Đặt ở đây vì role phải không còn ai giữ.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

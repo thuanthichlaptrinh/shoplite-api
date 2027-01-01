@@ -1,0 +1,39 @@
+info:
+  name: Login Admin
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/auth/login'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{adminEmail}}",
+        "password": "{{adminPassword}}"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("signs the admin in", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.user.must_change_password).to.equal(false);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("access_token", data.access_token);
+          bru.setVar("adminId", data.user.id);
+        }
+
+docs: |-
+  AUTH-API-02. **Chạy request này trước khi gọi các API quản trị**: nó lưu `access_token` cho cả bộ. Token sống 15 phút, hết hạn thì chạy lại, hoặc chạy "Refresh".
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

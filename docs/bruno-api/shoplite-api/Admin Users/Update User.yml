@@ -1,0 +1,38 @@
+info:
+  name: Update User
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: '{{baseUrl}}/api/v1/admin/users/{{userId}}'
+  body:
+    type: json
+    data: |-
+      {
+        "email": "nhanvien-{{$timestamp}}@example.com",
+        "full_name": "Nhân viên Bruno đã sửa",
+        "lock_version": {{userLockVersion}}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("updates it", function() {
+          expect(res.getStatus()).to.equal(200);
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("userLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-09-API-04. Đổi email thì mọi phiên của người đó bị thu hồi.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

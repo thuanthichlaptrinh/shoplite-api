@@ -1,0 +1,12 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:3000
+  # The account that `pnpm db:seed` creates, as in .env.example.
+  - name: adminEmail
+    value: admin@shoplite.test
+  - name: adminTemporaryPassword
+    value: shoplite-admin
+  # What "Change Temporary Password" turns it into.
+  - name: adminPassword
+    value: shoplite-admin-1

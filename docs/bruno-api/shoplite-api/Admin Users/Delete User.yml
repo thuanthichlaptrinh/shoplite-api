@@ -1,0 +1,30 @@
+info:
+  name: Delete User
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: '{{baseUrl}}/api/v1/admin/users/{{userId}}?lock_version={{userLockVersion}}'
+  params:
+    - name: lock_version
+      value: '{{userLockVersion}}'
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deletes it", function() {
+          expect(res.getStatus()).to.equal(204);
+        });
+
+docs: |-
+  AD-09-API-05. Xóa mềm.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

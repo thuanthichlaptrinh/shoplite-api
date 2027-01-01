@@ -1,0 +1,35 @@
+info:
+  name: Lock User
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: '{{baseUrl}}/api/v1/admin/users/{{userId}}/lock'
+  body:
+    type: json
+    data: |-
+      { "reason": "Thử từ Bruno" }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("locks it", function() {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().data.status).to.equal("LOCKED");
+        });
+        if (res.getStatus() < 300) {
+          const data = res.getBody().data;
+          bru.setVar("userLockVersion", data.lock_version);
+        }
+
+docs: |-
+  AD-09-API-06. Bắt buộc có lý do.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

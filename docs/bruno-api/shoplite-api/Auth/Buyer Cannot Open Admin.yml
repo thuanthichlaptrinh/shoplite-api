@@ -1,0 +1,29 @@
+info:
+  name: Buyer Cannot Open Admin
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: '{{baseUrl}}/api/v1/admin/users'
+  auth:
+    type: bearer
+    token: '{{buyer_access_token}}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("keeps buyers out", function() {
+          expect(res.getStatus()).to.equal(403);
+          expect(res.getBody().error.code).to.equal("FORBIDDEN");
+        });
+
+docs: |-
+  AD-09-API-01 bằng token của người mua: phải nhận 403.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
