@@ -8,12 +8,36 @@ Backend của ShopLite, một sàn thương mại điện tử thu gọn lấy c
 
 ## Chạy
 
-Cần Node 22.22+, pnpm 12 và Docker.
+Chọn một trong hai cách. Cả hai dùng cổng 3000 và chung một database, nên không bật cùng lúc.
+
+### Cách 1: tất cả trong Docker
+
+Chỉ cần Docker, không cần cài Node hay tạo `.env`:
+
+```bash
+make init           # lần đầu: dựng image, bật, chạy migration, tạo dữ liệu mẫu
+```
+
+API ở http://localhost:3000/docs. Sửa code trong `src/` thì API tự nạp lại. Những lần sau:
+
+| Lệnh            | Việc                                       |
+| --------------- | ------------------------------------------ |
+| `make up`       | Bật API và PostgreSQL                      |
+| `make down`     | Tắt, giữ nguyên dữ liệu                    |
+| `make up-build` | Bật và dựng lại image, sau khi đổi package |
+| `make migrate`  | Chạy migration mới                         |
+| `make test`     | Feature test                               |
+| `make logs`     | Xem log                                    |
+| `make image`    | Dựng image để chạy thật, không có mã nguồn |
+
+### Cách 2: API trên máy, chỉ PostgreSQL trong Docker
+
+Cần Node 22.22+, pnpm 12 và Docker. Hợp khi cần gỡ lỗi bằng IDE.
 
 ```bash
 cp .env.example .env
 pnpm install
-pnpm db:up          # PostgreSQL ở cổng 5433
+pnpm db:up          # chỉ bật PostgreSQL, ở cổng 5433
 pnpm db:generate
 pnpm db:deploy      # chạy các migration đã có
 pnpm db:seed
@@ -27,9 +51,9 @@ pnpm dev            # http://127.0.0.1:3000/docs
 | `pnpm db:migrate --name <tên>` | Tạo và chạy migration mới sau khi sửa schema                  |
 | `pnpm db:studio`               | Xem dữ liệu                                                   |
 
-**Đăng nhập thử:** `pnpm db:seed` tạo một `SUPER_ADMIN` theo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` trong `.env`. Gọi `POST /api/v1/auth/login`, đổi mật khẩu ở `POST /api/v1/auth/password/change`, rồi bấm **Authorize** ở Swagger và dán `access_token`.
+**Đăng nhập thử:** `pnpm db:seed` hoặc `make init` tạo một `SUPER_ADMIN` theo `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` trong `.env`, hoặc trong `compose.yml` nếu chạy bằng Docker. Gọi `POST /api/v1/auth/login`, đổi mật khẩu ở `POST /api/v1/auth/password/change`, rồi bấm **Authorize** ở Swagger và dán `access_token`.
 
-> Các giá trị trong `.env.example` chỉ dùng ở máy mình. Chạy thật thì phải đổi `JWT_SECRET` và mật khẩu, và để `COOKIE_SECURE=true`.
+> Các giá trị trong `.env.example` và `compose.yml` chỉ dùng ở máy mình. Chạy thật thì phải đổi `JWT_SECRET` và mật khẩu, và để `COOKIE_SECURE=true`.
 
 ## Các repo
 

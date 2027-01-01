@@ -4,7 +4,7 @@ Bộ request để gọi thử API, mở bằng [Bruno](https://www.usebruno.com
 
 ## Dùng trong Bruno
 
-1. Chạy API: `pnpm db:up`, `pnpm db:deploy`, `pnpm db:seed`, `pnpm dev`. Trong `.env` để `COOKIE_SECURE=false`.
+1. Chạy API: `pnpm db:up`, `pnpm db:deploy`, `pnpm db:seed`, `pnpm dev`. Trong `.env` để `COOKIE_SECURE=false`. Hoặc dùng Docker: `make init`.
 2. Bruno → **Open Collection** → chọn thư mục `docs/bruno-api/shoplite-api`.
 3. Chọn môi trường **Local** ở góc trên bên phải.
 4. Lần đầu: chạy lần lượt **Login Admin First Time**, **Change Temporary Password**, **Login Admin**. Các lần sau chỉ cần **Login Admin**.

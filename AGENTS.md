@@ -26,6 +26,16 @@ Backend NestJS của ShopLite, dự án để **học NestJS**. File này chỉ 
 
 `shoplite-doc` thường nằm ở `../shoplite-doc`. Ở đó: danh sách API (`document-hub/specifications/api/api-list.csv`), quy tắc nghiệp vụ, spec từng API, quyền, task.
 
+## Skill
+
+Trong `.claude/skills/`. Skill chỉ ghi trình tự và trỏ tới `docs/`; quy tắc mới thì viết vào `docs/`, không viết vào skill.
+
+| Việc                        | Skill           |
+| --------------------------- | --------------- |
+| Thêm hoặc sửa API           | `add-api`       |
+| Kiểm tra trước khi báo xong | `done-check`    |
+| Review thay đổi             | `review-change` |
+
 ## Trình tự làm
 
 1. Tìm API trong `api-list.csv`, đọc spec và các quy tắc nó dẫn tới. Xem mục "Chưa chốt".
@@ -39,6 +49,7 @@ Backend NestJS của ShopLite, dự án để **học NestJS**. File này chỉ 
 | Việc              | Lệnh                                                   |
 | ----------------- | ------------------------------------------------------ |
 | Chạy              | `pnpm dev`, Swagger ở `/docs`                          |
+| Chạy bằng Docker  | `make init` lần đầu, sau đó `make up`. Xem `make help` |
 | Gọi thử API       | Bruno, xem [docs/bruno-api](docs/bruno-api/README.md)  |
 | Kiểm tra nhanh    | `pnpm verify`                                          |
 | Test với database | `pnpm test:feature`, cần `pnpm db:up`                  |
